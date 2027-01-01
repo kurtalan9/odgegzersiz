@@ -25,11 +25,12 @@ function Entry({ row }: { row: RecordingRow }) {
 }
 export function VoiceDiary() {
   const rows = useRecordings()
+  if (!rows?.length) return null
   return (
     <section>
       <h2 className="text-2xl">Ses günlüğü</h2>
-      <p className="text-muted">{rows?.length ? 'İlk kaydınla sonuncuyu karşılaştır. En çok 20 kayıt tutulur, ilk kayıt hep kalır.' : 'Alıştırmada kaydettiğin sesi günlüğe koyarsan gelişimini buradan dinlersin.'}</p>
-      <ul>{rows?.map((r) => <Entry key={r.id} row={r} />)}</ul>
+      <p className="text-muted">Ses kaydı artık yok; daha önce aldığın kayıtlar burada, istersen sil.</p>
+      <ul>{rows.map((r) => <Entry key={r.id} row={r} />)}</ul>
     </section>
   )
 }

@@ -35,9 +35,13 @@ export function voiceStatus(): VoiceStatus {
   if (!s) return 'unsupported'
   return s.getVoices().length > 0 && turkish().length === 0 ? 'missing' : 'ready'
 }
-export function speak(text: string, rate = 0.95): void {
+/** onEnd tam bir kez çağrılır; ses hiç başlamaz ya da bitmezse süre dolunca ilerlenir. */
+export function speak(text: string, rate = 0.95, onEnd?: () => void): void {
   const s = synth()
-  if (!s) return
+  if (!s) {
+    onEnd?.()
+    return
+  }
   s.cancel()
   const utterance = new SpeechSynthesisUtterance(text.replace(/[<>|*‿↗↘]/g, ' '))
   const voices = turkish()
@@ -46,7 +50,17 @@ export function speak(text: string, rate = 0.95): void {
   utterance.rate = rate
   if (voice) utterance.voice = voice
   active = utterance
-  utterance.onend = () => { if (active === utterance) active = null }
+  let isOver = false
+  const finish = () => {
+    if (isOver) return
+    isOver = true
+    clearTimeout(limit)
+    if (active === utterance) active = null
+    onEnd?.()
+  }
+  const limit = setTimeout(finish, 4000 + (text.length * 140) / rate)
+  utterance.onend = finish
+  utterance.onerror = finish
   s.speak(utterance)
 }
 export const stopSpeaking = (): void => synth()?.cancel()

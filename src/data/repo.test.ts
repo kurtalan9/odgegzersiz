@@ -1,7 +1,8 @@
 import 'fake-indexeddb/auto'
+import Dexie from 'dexie'
 import { beforeEach, expect, test } from 'vitest'
 import { AppDb, exportAll, importAll, readSettings } from './db'
-import { changeProgram, ensurePlan, importLegacy, rateItem, saveRecording, saveResult } from './repo'
+import { changeProgram, ensurePlan, importLegacy, rateItem, saveResult } from './repo'
 
 const DAY = '2027-01-04'
 let db: AppDb
@@ -44,10 +45,11 @@ test('eski ilerleme yalnızca bir kez taşınır', async () => {
   expect(await db.results.count()).toBe(1)
   expect(await db.cards.get('tw-1')).toMatchObject({ lastRating: 'hard' })
 })
-test('ses günlüğü sınırlanır, ilk kayıt kalır', async () => {
-  for (let i = 0; i < 23; i++) await saveRecording(`k${i}`, new Blob(['x']), DAY, db)
-  const titles = (await db.recordings.orderBy('id').toArray()).map((r) => r.title)
-  expect(titles).toHaveLength(20)
-  expect(titles[0]).toBe('k0')
-  expect(titles.at(-1)).toBe('k22')
+test('eski programa göz turu eklenir, biten adımlar korunur', async () => {
+  const name = `test-upgrade-${n}`
+  const old = new Dexie(name)
+  old.version(1).stores({ results: '++id, day, kind', cards: 'id, due', plans: 'day', recordings: '++id, at', settings: 'key' })
+  await old.table('plans').add({ day: DAY, kinds: ['breath', 'twister'], done: ['breath'] })
+  old.close()
+  expect(await new AppDb(name).plans.get(DAY)).toEqual({ day: DAY, kinds: ['breath', 'twister', 'eyes'], done: ['breath'] })
 })

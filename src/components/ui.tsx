@@ -36,6 +36,17 @@ export function FocusLayout({ exit, title, aside, children }: { exit: string; ti
     </div>
   )
 }
+/** Göz alıştırmaları için bütün ekran; yalnız çıkış düğmesi kalır. */
+export function FullScreen({ exit, title, children }: { exit: string; title: string; children: ReactNode }) {
+  return (
+    <main aria-label={title} className="fixed inset-0 z-30 overflow-hidden bg-bg pt-[max(0.5rem,env(safe-area-inset-top))] pr-[env(safe-area-inset-right)] pb-[max(0.5rem,env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)]">
+      <div className="relative flex h-full flex-col">
+        <Link to={exit} aria-label="Alıştırmadan çık" className="icon-btn absolute top-0 left-2 z-10 bg-raised opacity-80"><X aria-hidden /></Link>
+        {children}
+      </div>
+    </main>
+  )
+}
 export function ProgressBar({ value, label, tone = 'voice' }: { value: number; label: string; tone?: Tone }) {
   const percent = Math.round(Math.min(1, Math.max(0, value)) * 100)
   return (

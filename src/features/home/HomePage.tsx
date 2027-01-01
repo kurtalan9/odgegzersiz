@@ -1,4 +1,4 @@
-import { Check, Flame } from 'lucide-react'
+import { Check, Eye, Flame, Footprints } from 'lucide-react'
 import { Link } from 'react-router'
 import { Loading, Page, PageHeader, TONE_BG, TONE_TEXT } from '../../components/ui'
 import { useCards, useDay, usePlan, useResults, useSettings } from '../../data/hooks'
@@ -78,6 +78,10 @@ export function HomePage() {
             ? <Link to="/bugun" className="btn btn-main min-h-14 text-lg">{plan.done.length > 0 ? 'Kaldığın yerden sürdür' : 'Bugünü başlat'} · {planMinutes(left)} dk</Link>
             : <p className="rounded-2xl bg-surface p-4 text-lg">Bugünün programı tamam. İstersen aşağıdan bir adımı yinele.</p>}
         </section>
+        <nav aria-label="Hızlı başlat" className="grid grid-cols-2 gap-3">
+          <Link to="/yol" className="grid gap-1 rounded-3xl bg-voice p-4 text-on-tone"><Footprints aria-hidden /><strong className="text-2xl">Yolda</strong><span>Nefes ve tekerleme</span></Link>
+          <Link to="/calis/eyes" state={{ from: '/' }} className="grid gap-1 rounded-3xl bg-focus p-4 text-on-tone"><Eye aria-hidden /><strong className="text-2xl">Göz turu</strong><span>Tam ekran, {MINUTES.eyes} dk</span></Link>
+        </nav>
         <Week day={day} days={days} />
         <div className="grid gap-9 wide:grid-cols-2">
           <section>

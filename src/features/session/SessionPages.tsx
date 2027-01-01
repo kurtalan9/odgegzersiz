@@ -21,7 +21,7 @@ export function ExercisePage() {
   return <ExerciseRunner key={kind} kind={kind} day={day} exit={from} nextLabel="Bitir" onNext={() => navigate(from)} />
 }
 
-function DaySummary({ day, done, skipped }: { day: string; done: readonly Kind[]; skipped: readonly Kind[] }) {
+function DaySummary({ day, done, skipped, title }: { day: string; title?: string; done: readonly Kind[]; skipped: readonly Kind[] }) {
   const results = useResults()
   if (!results) return <Loading />
   const today = results.filter((r) => r.day === day)
@@ -30,8 +30,8 @@ function DaySummary({ day, done, skipped }: { day: string; done: readonly Kind[]
   return (
     <FocusLayout exit="/" title="Bugün">
       <div className="grid flex-1 content-center gap-5">
-        <h2 className="text-6xl">{isComplete ? 'Bugünlük bitti.' : 'Bu kadarı da sayılır.'}</h2>
-        <p className="text-xl">{minutes} dakika çalıştın. Serin {streak(activeDays(results), day)} gün.</p>
+        <h2 className="text-6xl">{title ?? (isComplete ? 'Bugünlük bitti.' : 'Bu kadarı da sayılır.')}</h2>
+        <p className="text-xl">Bugün {minutes} dakika çalıştın. Serin {streak(activeDays(results), day)} gün.</p>
         <ul className="grid gap-1">{done.map((k) => <li key={k} className={TONE_TEXT[EXERCISES[k].tone]}>{EXERCISES[k].title}</li>)}</ul>
         {!isComplete && <p className="text-muted">Geçtiğin adımlar: {skipped.map((k) => EXERCISES[k].title).join(', ')}. Ana sayfadan dönebilirsin.</p>}
       </div>
@@ -60,4 +60,14 @@ export function DailyPage() {
       aside={<span className="text-sm text-muted tabular-nums">{plan.kinds.indexOf(active) + 1} / {plan.kinds.length}</span>}
       onNext={() => { setFinished([...finished, active]); setCurrent(null) }} onSkip={() => { setSkipped([...skipped, active]); setCurrent(null) }} />
   )
+}
+
+const ROAD_STEPS: readonly Kind[] = ['breath', 'twister']
+/** Yolda: nefes ve tekerleme arka arkaya. Bugünün programındaki aynı adımlar da tamamlanmış sayılır. */
+export function RoadPage() {
+  const [day] = useState(useDay())
+  const [index, setIndex] = useState(0)
+  const kind = ROAD_STEPS[index]
+  if (!kind) return <DaySummary day={day} done={ROAD_STEPS} skipped={[]} title="Yol çalışması bitti." />
+  return <ExerciseRunner key={kind} kind={kind} day={day} exit="/" nextLabel="Devam" onNext={() => setIndex(index + 1)} isOnRoad />
 }

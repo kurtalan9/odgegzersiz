@@ -1,12 +1,12 @@
 # ODG Egzersiz
 
-Her gün çalışılan diksiyon ve hızlı okuma uygulaması. Sunucusuz, reklamsız, çevrimdışı çalışan bir web uygulaması (PWA). İlerleme ve ses kayıtları yalnızca cihazda durur.
+Her gün çalışılan diksiyon ve hızlı okuma uygulaması. Sunucusuz, reklamsız, çevrimdışı çalışan bir web uygulaması (PWA). İlerleme yalnızca cihazda durur.
 
 - Günlük program: 10, 15 ya da 25 dakika; dengeli, diksiyon ya da okuma ağırlıklı. Her günün ayrı bir sesi ve farklı adımları var.
-- Diksiyon: nefes, yüz ısınması, metronomlu hece dizileri, 55 tekerleme, 58 telaffuz, 57 hece vurgusu, 24 ulama cümlesi, 10 işaretli tonlama metni, hazırlıksız konuşma
-- Ses kaydı (isteğe bağlı): tempo ve duraklama ölçümü, karşılaştırma için ses günlüğü
+- Diksiyon: nefes, yüz ısınması, metronomlu hece dizileri, 55 tekerleme (süre yok, "Okudum" ile ilerler), 58 telaffuz, 57 hece vurgusu, 24 ulama cümlesi, 10 işaretli tonlama metni, hazırlıksız konuşma
+- Yolda: nefes ve tekerleme arka arkaya; istersen telefon okur, bekler ve kendisi ilerler
+- Göz: tam ekran sekiz hareketlik göz turu, Schulte tablosu, yan görüş flaşı, göz sıçraması
 - Okuma: 24 metin ve soruları ile ölçümlü okuma, ritimli okuma, tekrarlı sesli okuma, göz gezdirme, akan kelimeler (RSVP), kendi metnini yapıştırma
-- Dikkat: Schulte tablosu, yan görüş flaşı, göz sıçraması
 - Zorlanılan maddeler ertesi gün, netleşenler 2, 4, 8, 16, 32 gün arayla geri gelir
 - Yedek alma ve geri yükleme, takvime günlük hatırlatma
 
@@ -50,5 +50,5 @@ Eski tek dosyalık sürümün çalışma günleri, serisi ve zorlanılan maddele
 ## Bilinmesi gerekenler
 
 - İçerik yapay zekâ ile yazıldı ve otomatik testlerle denetlendi; bir diksiyon eğitmeni onaylamadı. Şüphelendiğin sözcüğü [TDK sözlüklerinden](https://sozluk.gov.tr) doğrula.
-- Uygulama telaffuzunun doğru olup olmadığını ölçmez; tempo ve duraklamayı ölçer, netliği sen değerlendirirsin.
+- Uygulama telaffuzunun doğru olup olmadığını ölçmez; netliği sen değerlendirirsin.
 - Konuşma bozukluğu, ses kısıklığı ya da okuma güçlüğü için bir uzmana başvur.

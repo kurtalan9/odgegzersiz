@@ -42,7 +42,7 @@ export function BackupPanel({ lastBackupAt }: { lastBackupAt: string }) {
   return (
     <section className="grid content-start gap-3">
       <h2 className="text-2xl">Yedek</h2>
-      <p className="text-muted">İlerlemen yalnızca bu cihazda durur. {lastBackupAt ? `Son yedek: ${dateText(lastBackupAt)}.` : 'Henüz yedek almadın.'} Ses kayıtları yedeğe girmez.</p>
+      <p className="text-muted">İlerlemen yalnızca bu cihazda durur. {lastBackupAt ? `Son yedek: ${dateText(lastBackupAt)}.` : 'Henüz yedek almadın.'}</p>
       <div className="flex flex-wrap gap-2">
         <button type="button" className="btn btn-soft" onClick={download}><Download aria-hidden size={20} />Yedek indir</button>
         <button type="button" className="btn btn-line" onClick={() => file.current?.click()}><Upload aria-hidden size={20} />Yedekten yükle</button>

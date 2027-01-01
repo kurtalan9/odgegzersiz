@@ -22,9 +22,9 @@ export function ReviewPage() {
   })
   return (
     <>
-      <PageHeader title="Tekrar" />
+      <PageHeader title="Tekrar" back="/diksiyon" />
       <Page>
-        <p className="text-lg">Net yaptığın madde 2, 4, 8, 16 ve 32 gün arayla döner. Zorlandığın madde ertesi gün gelir; günlük programda önce bunlar seçilir.</p>
+        <p className="text-lg">Okuduğun ya da doğru yaptığın madde 2, 4, 8, 16 ve 32 gün arayla döner. Zorlandığın madde ertesi gün gelir; günlük programda önce bunlar seçilir.</p>
         <div className="grid gap-9 wide:grid-cols-2">
           {groups.map((g) => (
             <section key={g.kind} className="grid content-start gap-3">

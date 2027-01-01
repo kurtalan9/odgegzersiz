@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { FocusLayout, TONE_BG, TONE_TEXT } from '../../components/ui'
+import { FocusLayout, FullScreen, TONE_BG, TONE_TEXT } from '../../components/ui'
 import { useCards, useResults, useSettings } from '../../data/hooks'
 import { rateItem, saveResult } from '../../data/repo'
 import { type Kind, MINUTES, soundOfDay } from '../../domain/plan'
@@ -9,10 +9,10 @@ import { useWakeLock } from '../../services/wake-lock'
 import { EXERCISES } from '../exercises/registry'
 import type { Outcome } from '../exercises/types'
 
-interface RunnerProps { kind: Kind; day: string; exit: string; aside?: React.ReactNode; nextLabel: string; onNext: () => void; onSkip?: () => void }
+interface RunnerProps { kind: Kind; day: string; exit: string; aside?: React.ReactNode; nextLabel: string; onNext: () => void; onSkip?: () => void; /** Giriş ve sonuç ekranı olmadan akar. */ isOnRoad?: boolean }
 
 /** Giriş, alıştırma ve sonuç. Başla düğmesi aynı zamanda iOS'ta sesi açan dokunuştur. */
-export function ExerciseRunner({ kind, day, exit, aside, nextLabel, onNext, onSkip }: RunnerProps) {
+export function ExerciseRunner({ kind, day, exit, aside, nextLabel, onNext, onSkip, isOnRoad = false }: RunnerProps) {
   const settings = useSettings()
   const results = useResults()
   const cards = useCards()
@@ -36,6 +36,7 @@ export function ExerciseRunner({ kind, day, exit, aside, nextLabel, onNext, onSk
     try {
       await saveResult(result)
       setUnsaved(null)
+      if (isOnRoad) onNext()
     } catch (e) {
       setUnsaved(result)
       report(e)
@@ -63,7 +64,14 @@ export function ExerciseRunner({ kind, day, exit, aside, nextLabel, onNext, onSk
     setOutcome(next)
     void save({ day, at: new Date().toISOString(), kind, seconds: (performance.now() - startedAt.current) / 1000, score: next.score, detail: next.detail })
   }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: veri yüklenince bir kez başlar
+  useEffect(() => { if (isOnRoad && isLoaded && !frozen) start() }, [isOnRoad, isLoaded])
   const Exercise = info.component
+  const exercise = frozen && isLoaded && !outcome && (
+    <Exercise key={attempt} day={day} seed={frozen.seed} settings={settings} results={frozen.results} cards={cards} isOnRoad={isOnRoad} onDone={finish} rateItem={(id, rating) => void rateItem(id, rating, day).catch(report)} />
+  )
+  // Göz ve dikkat alıştırmaları bütün ekranı kullanır.
+  if (exercise && info.tone === 'focus') return <FullScreen exit={exit} title={info.title}>{exercise}</FullScreen>
   return (
     <FocusLayout exit={exit} title={info.title} aside={aside}>
       {error && <p role="alert" className="mb-3 rounded-2xl bg-warn-bg p-4 text-warn">{error}</p>}
@@ -76,12 +84,10 @@ export function ExerciseRunner({ kind, day, exit, aside, nextLabel, onNext, onSk
           </div>
           <div className="action-bar">{unsaved && <button type="button" className="btn btn-main" disabled={isSaving} onClick={() => void save(unsaved)}>Yeniden kaydet</button>}<button type="button" className={`btn ${unsaved ? 'btn-line' : 'btn-main'}`} disabled={isSaving} onClick={onNext}>{nextLabel}</button><button type="button" className="btn btn-line" disabled={!isLoaded} onClick={start}>Bir daha yap</button></div>
         </>
-      ) : frozen && isLoaded ? (
-        <Exercise key={attempt} day={day} seed={frozen.seed} settings={settings} results={frozen.results} cards={cards} onDone={finish} rateItem={(id, rating) => void rateItem(id, rating, day).catch(report)} />
-      ) : (
+      ) : exercise || (
         <>
           <div className="grid flex-1 content-center gap-5">
-            <p className={`font-bold ${TONE_TEXT[info.tone]}`}>{MINUTES[kind]} dakika{kind === 'twister' || kind === 'syllables' ? ` · günün sesi ${soundOfDay(day)}` : ''}</p>
+            <p className={`font-bold ${TONE_TEXT[info.tone]}`}>{kind === 'twister' ? 'Kendi hızında' : `${MINUTES[kind]} dakika`}{kind === 'twister' || kind === 'syllables' ? ` · günün sesi ${soundOfDay(day)}` : ''}</p>
             <h2 className="text-5xl">{info.title}</h2>
             <p className="text-xl">{info.how}</p>
             <p className="border-l-4 border-line pl-4 text-muted">{info.why}</p>

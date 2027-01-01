@@ -1,4 +1,4 @@
-// Uçtan uca test: üretim derlemesini geçici klasöre alır, sunar ve 17 alıştırmayı baştan sona yapar.
+// Uçtan uca test: üretim derlemesini geçici klasöre alır, sunar ve 18 alıştırmayı baştan sona yapar.
 // Kullanım: npm run e2e -- [ekran görüntüsü klasörü] [akış,akış]. Bilgisayardaki Chrome'u kullanır. Akışlar ayrı oturumlarda aynı anda koşar.
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -13,10 +13,10 @@ const outDir = mkdtempSync(join(tmpdir(), 'odg-e2e-'))
 await build({ logLevel: 'error', build: { outDir, emptyOutDir: true } })
 const server = await preview({ logLevel: 'error', build: { outDir }, preview: { host: '127.0.0.1', port: 0 } })
 const base = server.resolvedUrls.local[0]
-const PHONE = { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, permissions: ['microphone'] }
+const PHONE = { viewport: { width: 375, height: 812 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }
 const errors = []
 const check = (ok, name) => { console.log(`${ok ? 'ok  ' : 'HATA'} ${name}`); if (!ok) process.exitCode = 1 }
-const browser = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
+const browser = await chromium.launch({ channel: 'chrome', headless: true })
 
 async function open(options = PHONE, { clock = false, legacy } = {}) {
   const context = await browser.newContext({ locale: 'tr-TR', ...options })
@@ -41,7 +41,7 @@ async function answerAll({ page, tap }) {
 
 async function pages() {
   const s = await open()
-  for (const [path, name] of [['/', 'bugun'], ['/diksiyon', 'diksiyon'], ['/okuma', 'okuma'], ['/tekrar', 'tekrar'], ['/profil', 'profil']]) {
+  for (const [path, name] of [['/', 'bugun'], ['/diksiyon', 'diksiyon'], ['/goz', 'goz'], ['/okuma', 'okuma'], ['/tekrar', 'tekrar'], ['/profil', 'profil']]) {
     await s.go(path); await s.page.waitForSelector('h2'); await s.shot(`p-${name}`); await s.fits(name)
   }
   await s.tap('Açık')
@@ -90,7 +90,11 @@ async function drills() {
   await s.finished('linking')
   check((await page.getByText('5 cümle içinde 5 tanesi').count()) === 1, 'ulama: kurala göre yanıt doğru sayılır')
   await s.start('twister'); await s.shot('x-twister')
-  for (let i = 0; i < 3; i++) { await tap('Söyledim'); await tap('Söyledim'); await tap('Başlat', true); await page.waitForTimeout(200); await tap('Bitti'); await tap(i === 0 ? 'Zorlandım' : 'Net oldu') }
+  check(!/Kaydet|Başlat|Söyledim/i.test(await page.locator('main').innerText()), 'tekerleme: kayıt ve süre yok')
+  const first = await page.locator('.twister').innerText()
+  await tap('Okudum')
+  check((await page.locator('.twister').innerText()) !== first, 'tekerleme: Okudum sıradakine geçer')
+  await tap('Zorlandım'); for (let i = 2; i < 10; i++) await tap('Okudum')
   await s.finished('twister')
   await s.go('/tekrar')
   check(await page.getByText('Zorlandıkların').first().waitFor().then(() => true, () => false), 'zorlanılan madde tekrar listesinde')
@@ -99,20 +103,10 @@ async function voice() {
   const s = await open(PHONE)
   const { page, tap } = s
   await s.start('prosody'); await s.fits('tonlama')
-  await tap('Kendini kaydet'); await page.waitForTimeout(1500); await tap('Kaydı bitir')
-  check(await page.locator('audio').waitFor().then(() => true, () => false), 'ses kaydı alınır')
-  await page.getByText(/saniye, \d+ duraklama|çok kısık/).waitFor()
-  await tap('Ses günlüğüne koy'); await page.getByText('Ses günlüğünde').waitFor()
   await s.shot('x-prosody')
   for (const box of await page.getByRole('checkbox').all()) await box.check()
   await tap('Bitir', true); await s.finished('prosody')
   await s.start('speech'); await s.shot('x-speech'); await tap('Hazırım'); await tap('Konuşmam bitti'); await tap('Bitir', true); await s.finished('speech')
-  await s.go('/profil')
-  check(await page.locator('audio').first().waitFor().then(() => true, () => false), 'kayıt ses günlüğünde')
-  const denied = await open({ ...PHONE, permissions: [] })
-  await denied.context.addInitScript(() => { navigator.mediaDevices.getUserMedia = () => Promise.reject(new DOMException('x', 'NotAllowedError')) })
-  await denied.start('prosody'); await denied.tap('Kendini kaydet')
-  check(await denied.page.getByText('Mikrofon izni verilmedi').waitFor().then(() => true, () => false), 'mikrofon reddi açıklanır')
 }
 async function reading() {
   const s = await open(PHONE, { clock: true })
@@ -166,6 +160,46 @@ async function timers() {
   await s.start('saccade'); await page.clock.runFor(500); await s.shot('x-saccade'); for (let i = 0; i < 45; i++) await page.clock.runFor(1000)
   await page.locator('.choice').first().click(); await s.finished('saccade')
 }
+async function eyes() {
+  const s = await open(PHONE, { clock: true })
+  const { page } = s
+  const covers = async (selector, name) => {
+    const box = await page.locator(selector).boundingBox()
+    check(box.width >= 340 && box.height >= 700, `${name}: bütün ekranı kullanır (${Math.round(box.width)}×${Math.round(box.height)})`)
+  }
+  await s.start('eyes'); await s.shot('x-eyes-giris')
+  await page.clock.runFor(4500); await covers('[data-testid=eye-field]', 'göz turu')
+  const seen = []
+  for (let i = 0; i < 9; i++) { await page.clock.runFor(400); seen.push((await page.locator('[data-testid=eye-dot]').boundingBox()).x) }
+  check(Math.max(...seen) - Math.min(...seen) > 250, 'göz turu: nokta kenardan kenara gider'); await s.shot('x-eyes')
+  for (let i = 0; i < 400 && !(await page.getByRole('heading', { name: 'Tamam.' }).count()); i++) await page.clock.runFor(2000)
+  await s.finished('eyes')
+  await s.start('schulte'); await covers('[data-testid=schulte]', 'schulte')
+  const wide = await open({ ...PHONE, viewport: { width: 812, height: 375 } })
+  await wide.start('schulte'); await wide.shot('y-schulte'); await wide.fits('yatay schulte')
+}
+async function road() {
+  // Telefonun sesi yerine hemen biten sahte ses: sesli kipin kendiliğinden ilerlemesi sınanır.
+  const s = await open(PHONE, { clock: true })
+  const { page, tap } = s
+  await s.context.addInitScript(() => {
+    window.said = []
+    window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text } }
+    Object.defineProperty(window, 'speechSynthesis', { value: { getVoices: () => [{ lang: 'tr-TR', localService: true }], cancel() {}, speak(u) { window.said.push(u.text); setTimeout(() => u.onend?.(), 500) } } })
+  })
+  await s.go('/'); await page.getByRole('link', { name: /Yolda/ }).click()
+  check((await page.getByText('4-7-8').count()) === 0, 'yolda 4-7-8 nefesi sunulmaz')
+  await tap('Sesli yönlendirme'); await page.getByRole('button', { name: /yönlendirme: açık/ }).waitFor(); await s.shot('x-yol-nefes')
+  await page.locator('.choice').first().click()
+  for (let i = 0; i < 200 && !(await page.locator('.twister').count()); i++) await page.clock.runFor(1000)
+  check(await page.locator('.twister').waitFor().then(() => true, () => false), 'yolda nefesten tekerlemeye dokunmadan geçer'); await s.shot('x-yol-tekerleme')
+  for (let i = 0; i < 400 && !(await page.getByText('Yol çalışması bitti.').count()); i++) await page.clock.runFor(1000)
+  check(await page.getByText('Yol çalışması bitti.').waitFor().then(() => true, () => false), 'sesli kip on tekerlemeyi kendisi ilerletir')
+  const said = await page.evaluate(() => window.said)
+  check(said.includes('Al') && said.includes('Ver') && new Set(said).size >= 13, 'nefes ve tekerlemeler sesli okunur')
+  await s.go('/')
+  check((await page.locator('ol li').filter({ hasText: /Nefes, bitti|Tekerleme, bitti/ }).count()) === 2, 'yol çalışması günlük programa sayılır')
+}
 async function daily() {
   const s = await open(PHONE, { legacy: JSON.stringify({ dailyDone: { '2026-12-20': 3 }, dailyMin: { '2026-12-20': 5 }, twRate: { 1: 'retry' } }) })
   const { page, tap } = s
@@ -191,7 +225,7 @@ async function daily() {
   await page.reload()
   check(await page.waitForSelector('main').then(() => true, () => false), 'internetsiz açılır')
 }
-const flows = { pages, drills, voice, reading, timers, daily }
+const flows = { pages, drills, voice, reading, timers, eyes, road, daily }
 const timed = async (name, run) => {
   const start = Date.now()
   let timer

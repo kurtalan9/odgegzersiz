@@ -21,7 +21,9 @@ Her gün çalışılan diksiyon ve hızlı okuma PWA'sı. Hedef cihaz: iPhone (a
 ## İlkeler
 
 - `why` metninde kanıttan fazlasını söyleme. Hız hiçbir yerde anlamadan ayrı ödüllendirilmez.
-- Mikrofon her zaman isteğe bağlıdır; ses cihazdan çıkmaz.
+- Mikrofon ve ses kaydı yok; kullanıcı istemiyor. Tekerlemede süre ölçülmez, tek dokunuşla ilerlenir.
+- Göz ve dikkat (`focus`) alıştırmaları `FullScreen` içinde bütün ekranı kullanır; küçük kutuya sıkıştırma.
+- Yol kipi (`isOnRoad`) en az dokunuşla akar; ölçüm ve ek adım eklenmez.
 - Renkler: `voice` diksiyon, `read` okuma, `focus` dikkat. Başka anlam için kullanma.
 - Üst bar opak; dokunma hedefi en az 44 px; giriş yazısı en az 16 px; `prefers-reduced-motion` desteklenir.
 - `speak()` ve `unlockSound()` dokunma olayında, öncesinde `await` olmadan çağrılır.

@@ -16,11 +16,13 @@ export const settingsSchema = z.object({
   focus: z.enum(['balanced', 'diction', 'reading']), textSize: z.enum(['normal', 'large']),
   targetWpm: z.number().min(100).max(700), firstUseAt: z.union([z.literal(''), z.iso.datetime()]),
   lastBackupAt: z.union([z.literal(''), z.iso.datetime()]), installGuideSeen: z.boolean(), legacyImported: z.boolean(),
+  /** Sonradan eklendi; eski yedeklerde bulunmaz. */
+  voiceGuide: z.boolean().default(false),
 })
 export type Result = z.output<typeof resultSchema>
 export type Plan = z.output<typeof planSchema>
 export type Settings = z.output<typeof settingsSchema>
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'dark', minutes: 15, focus: 'balanced', textSize: 'normal', targetWpm: 200,
-  firstUseAt: '', lastBackupAt: '', installGuideSeen: false, legacyImported: false,
+  firstUseAt: '', lastBackupAt: '', installGuideSeen: false, legacyImported: false, voiceGuide: false,
 }

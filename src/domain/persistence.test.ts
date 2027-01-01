@@ -24,3 +24,8 @@ test('eski sürümün günleri ve kartları taşınır', () => {
   expect(result?.cards.map((c) => c.id)).toEqual(['tw-1', 'tw-2', 'pr-yalniz'])
 })
 test('okunamayan eski veri yok sayılır', () => expect(readLegacy('x', '2027-01-01', [])).toBeNull())
+test('sonradan eklenen ayarı taşımayan eski yedek de yüklenir', () => {
+  const { voiceGuide: _added, ...oldSettings } = DEFAULT_SETTINGS
+  const old = JSON.stringify({ ...JSON.parse(serializeBackup(data, now)), data: { ...data, settings: oldSettings } })
+  expect(parseBackup(old)).toMatchObject({ ok: true, data: { settings: { voiceGuide: false } } })
+})

@@ -71,6 +71,8 @@
   .choice[data-state='wrong'] { border-color: var(--voice); background: color-mix(in srgb, var(--voice) 16%, var(--surface)); }
   .reading { font-family: var(--font-read); font-size: 1.1875rem; line-height: 1.7; }
   .say { font-family: var(--font-read); font-size: 1.75rem; line-height: 1.35; text-wrap: pretty; }
+  .twister { font-family: var(--font-read); font-size: clamp(1.75rem, 8.4vw, 2.75rem); line-height: 1.3; text-wrap: pretty; }
+  :root[data-size='large'] .twister { font-size: clamp(2rem, 10vw, 3.5rem); }
   :root[data-size='large'] .reading { font-size: 1.5rem; }
   :root[data-size='large'] .say { font-size: 2.375rem; }
 }

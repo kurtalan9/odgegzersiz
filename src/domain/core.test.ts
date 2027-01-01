@@ -4,7 +4,6 @@ import { addDays, dayKey, daysBetween, streak, weekday } from './day'
 import { type Card, pickItems, rate } from './leitner'
 import { buildPlan, planMinutes, soundOfDay } from './plan'
 import { seeded, shuffle } from './random'
-import { analyze } from './recording'
 import { best, minutesByDay, readingPoints } from './stats'
 import type { Result } from './schemas'
 import { countSyllables, linkPoints } from './turkish'
@@ -57,6 +56,12 @@ describe('plan', () => {
       expect(Math.abs(planMinutes(plan) - minutes), `${focus} ${minutes} ${day} ${plan}`).toBeLessThanOrEqual(minutes * 0.45)
     }
   })
+  test('nefes ve tekerleme yol için, göz turu her gün vardır', () => {
+    for (const minutes of [10, 15, 25] as const) for (const day of week) {
+      expect(buildPlan(day, minutes, 'balanced', true)).toEqual(expect.arrayContaining(['breath', 'twister', 'eyes']))
+      for (const focus of ['diction', 'reading'] as const) expect(buildPlan(day, minutes, focus, true)).toContain('eyes')
+    }
+  })
   test('haftada iki ölçüm var ve ilk gün ölçümle başlar', () => {
     expect(week.filter((d) => buildPlan(d, 15, 'balanced', true).includes('timed'))).toHaveLength(2)
     expect(buildPlan('2027-01-04', 15, 'balanced', false)).toContain('timed')
@@ -70,18 +75,6 @@ test('ulama: ünsüz + ünlü, noktalamada kesilir', () => {
 test('hece sayısı ünlü sayısıdır', () => expect(countSyllables('Kâğıt İstanbul')).toBe(5))
 test('karıştırma öğe kaybetmez', () => expect(shuffle([1, 2, 3, 4], seeded('a')).sort()).toEqual([1, 2, 3, 4]))
 
-describe('ses çözümlemesi', () => {
-  const rate_ = 8000
-  const tone = (s: number, level = 0.3) => Array.from({ length: s * rate_ }, (_, i) => Math.sin(i / 3) * level)
-  test('konuşma ve duraklamayı ayırır', () => {
-    const report = analyze(Float32Array.from([...tone(0.5, 0), ...tone(1), ...tone(0.5, 0), ...tone(1), ...tone(0.5, 0)]), rate_, 10)
-    expect(report.seconds).toBeCloseTo(2.5, 1)
-    expect(report.pauses).toBe(1)
-    expect(report.longestPause).toBeCloseTo(0.5, 1)
-    expect(report.syllablesPerSecond).toBeCloseTo(5, 0)
-  })
-  test('sessiz kayıt işaretlenir', () => expect(analyze(new Float32Array(8000), rate_, 5).isQuiet).toBe(true))
-})
 describe('istatistik', () => {
   const row = (over: Partial<Result>): Result => ({ day: '2027-01-01', at: '2027-01-01T10:00:00.000Z', kind: 'timed', seconds: 60, score: 1, detail: { wpm: 200, effective: 200 }, ...over })
   test('en iyi değer ve günlük dakika', () => {

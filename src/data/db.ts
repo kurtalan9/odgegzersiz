@@ -3,7 +3,7 @@ import type { BackupData } from '../domain/backup'
 import type { Card } from '../domain/leitner'
 import { DEFAULT_SETTINGS, type Plan, type Result, type Settings } from '../domain/schemas'
 
-/** Safari uyumu için Blob yerine ham bayt saklanır. Kayıtlar yedeğe girmez. */
+/** Ses kaydı özelliği kaldırıldı; önceden alınmış kayıtlar dinlenip silinebilsin diye tablo durur. */
 export interface RecordingRow { id?: number; day: string; at: string; title: string; type: string; bytes: ArrayBuffer }
 type SettingsRow = Settings & { key: 'main' }
 
@@ -17,6 +17,12 @@ export class AppDb extends Dexie {
   constructor(name = 'odgegzersiz') {
     super(name)
     this.version(1).stores({ results: '++id, day, kind', cards: 'id, due', plans: 'day', recordings: '++id, at', settings: 'key' })
+    // Göz turu her günün parçası oldu: kurulmuş son programa eklenir.
+    this.version(2).upgrade(async (tx) => {
+      const plans = tx.table<Plan, string>('plans')
+      const last = await plans.orderBy('day').last()
+      if (last && !last.kinds.includes('eyes')) await plans.put({ ...last, kinds: [...last.kinds, 'eyes'] })
+    })
   }
 }
 export const db = new AppDb()

@@ -1,13 +1,14 @@
+import type { EyePath } from '../domain/eye-path'
 import type { SoundGroup } from '../domain/plan'
 
-export interface BreathPattern { id: string; name: string; purpose: string; cycles: number; phases: readonly { label: string; seconds: number; scale: number }[] }
+export interface BreathPattern { id: string; name: string; purpose: string; cycles: number; phases: readonly { label: string; seconds: number; scale: number; /** Sesli yönlendirmede söylenen söz */ say: string }[] }
 export const BREATHS: readonly BreathPattern[] = [
   { id: 'konusma', name: 'Konuşma nefesi', purpose: 'Kısa al, uzun ver. Cümle sonunda nefesin tükenmesin.', cycles: 6, phases: [
-    { label: 'Burundan al', seconds: 4, scale: 1 }, { label: 'Tut', seconds: 2, scale: 1 }, { label: '“Sss” ile ver', seconds: 8, scale: 0.45 }] },
+    { label: 'Burundan al', seconds: 4, scale: 1, say: 'Al' }, { label: 'Tut', seconds: 2, scale: 1, say: 'Tut' }, { label: '“Sss” ile ver', seconds: 8, scale: 0.45, say: 'Ver' }] },
   { id: 'diyafram', name: '4-4-6-2', purpose: 'Karnın şişsin, omuzların kıpırdamasın.', cycles: 6, phases: [
-    { label: 'Al', seconds: 4, scale: 1 }, { label: 'Tut', seconds: 4, scale: 1 }, { label: 'Ver', seconds: 6, scale: 0.45 }, { label: 'Bekle', seconds: 2, scale: 0.45 }] },
+    { label: 'Al', seconds: 4, scale: 1, say: 'Al' }, { label: 'Tut', seconds: 4, scale: 1, say: 'Tut' }, { label: 'Ver', seconds: 6, scale: 0.45, say: 'Ver' }, { label: 'Bekle', seconds: 2, scale: 0.45, say: 'Bekle' }] },
   { id: 'sakin', name: '4-7-8', purpose: 'Konuşmadan önce sakinleşmek için. Başın dönerse bırak.', cycles: 4, phases: [
-    { label: 'Al', seconds: 4, scale: 1 }, { label: 'Tut', seconds: 7, scale: 1 }, { label: 'Ver', seconds: 8, scale: 0.45 }] },
+    { label: 'Al', seconds: 4, scale: 1, say: 'Al' }, { label: 'Tut', seconds: 7, scale: 1, say: 'Tut' }, { label: 'Ver', seconds: 8, scale: 0.45, say: 'Ver' }] },
 ]
 
 export const WARMUPS: readonly { title: string; how: string; seconds: number }[] = [
@@ -44,3 +45,15 @@ export const TOPICS: readonly { text: string; frame: number }[] = [
   { text: 'Yeni bir alışkanlık nasıl kurulur?', frame: 2 }, { text: 'Bir şehri bir günde gezmek', frame: 2 }, { text: 'Bütçe tutmak', frame: 2 }, { text: 'İyi bir soru nasıl sorulur?', frame: 2 },
 ]
 export const FLASH_WORDS = ['göz', 'ses', 'yol', 'deniz', 'kalem', 'sabah', 'nefes', 'ritim', 'kitap', 'bahçe', 'liman', 'rüzgâr', 'pencere', 'yağmur', 'köprü', 'sözcük', 'merdiven', 'karanlık', 'sessizlik', 'gökyüzü', 'yolculuk', 'düşünce'] as const
+
+export interface EyeMove { id: string; title: string; how: string; seconds: number; turns: number; path?: EyePath }
+export const EYE_MOVES: readonly EyeMove[] = [
+  { id: 'yatay', title: 'Sağa sola', how: 'Başın sabit, yalnız gözlerinle noktayı izle.', seconds: 20, turns: 5, path: 'horizontal' },
+  { id: 'dikey', title: 'Yukarı aşağı', how: 'Çeneni oynatma, noktayı gözlerinle izle.', seconds: 20, turns: 5, path: 'vertical' },
+  { id: 'capraz', title: 'Çapraz', how: 'Nokta köşeden köşeye gider, yarısında yön değişir.', seconds: 20, turns: 4, path: 'diagonal' },
+  { id: 'daire', title: 'Daire', how: 'Ekranın kenarından dön, yarısında ters yöne geç.', seconds: 20, turns: 4, path: 'circle' },
+  { id: 'sekiz', title: 'Sekiz çiz', how: 'Noktayı kaçırmadan yumuşakça izle.', seconds: 20, turns: 3, path: 'eight' },
+  { id: 'kose', title: 'Köşeden köşeye', how: 'Nokta sıçradıkça gözünle hemen yakala.', seconds: 24, turns: 3, path: 'corners' },
+  { id: 'uzak-yakin', title: 'Uzak ve yakın', how: 'Telefonu kol boyu uzakta tut. Yazıya göre noktaya ya da uzağa bak.', seconds: 40, turns: 1 },
+  { id: 'dinlen', title: 'Dinlendir', how: 'Gözlerini kapat, gevşet. Ses gelince aç.', seconds: 20, turns: 1 },
+]

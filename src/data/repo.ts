@@ -5,7 +5,6 @@ import { buildPlan, type Kind } from '../domain/plan'
 import type { Plan, Result, Settings } from '../domain/schemas'
 import { type AppDb, db, readSettings } from './db'
 
-const MAX_RECORDINGS = 20
 /** Ekran açık unutulursa süre şişmesin. */
 const MAX_SECONDS = 20 * 60
 
@@ -46,16 +45,6 @@ export async function saveResult(result: Omit<Result, 'id'>, database: AppDb = d
 export async function rateItem(id: string, rating: Rating, day: string, database: AppDb = db): Promise<void> {
   await database.transaction('rw', database.cards, async () => {
     await database.cards.put(rate(await database.cards.get(id), id, rating, day))
-  })
-}
-export async function saveRecording(title: string, blob: Blob, day: string, database: AppDb = db): Promise<void> {
-  const bytes = await blob.arrayBuffer()
-  await database.transaction('rw', database.recordings, async () => {
-    await database.recordings.add({ day, at: new Date().toISOString(), title, type: blob.type, bytes })
-    // İlk kayıt karşılaştırma için kalır, sonrakilerden en eskiler silinir.
-    const keys = await database.recordings.orderBy('at').primaryKeys()
-    const extra = keys.length - MAX_RECORDINGS
-    if (extra > 0) await database.recordings.bulkDelete(keys.slice(1, 1 + extra))
   })
 }
 /** Eski sürümün ilerlemesini bir kez taşır. Eski kayıt silinmez. */

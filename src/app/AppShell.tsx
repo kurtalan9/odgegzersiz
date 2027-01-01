@@ -1,12 +1,12 @@
-import { AudioLines, BookOpenText, Repeat2, Sun, UserRound } from 'lucide-react'
+import { AudioLines, BookOpenText, Eye, Sun, UserRound } from 'lucide-react'
 import { NavLink, Outlet, ScrollRestoration, useLocation } from 'react-router'
 import { useAppearance } from './appearance'
 
 const TABS = [
   { to: '/', label: 'Bugün', icon: Sun },
   { to: '/diksiyon', label: 'Diksiyon', icon: AudioLines },
+  { to: '/goz', label: 'Göz', icon: Eye },
   { to: '/okuma', label: 'Okuma', icon: BookOpenText },
-  { to: '/tekrar', label: 'Tekrar', icon: Repeat2 },
   { to: '/profil', label: 'Profil', icon: UserRound },
 ] as const
 

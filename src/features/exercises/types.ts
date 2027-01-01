@@ -10,5 +10,7 @@ export interface ExerciseProps {
   results: readonly Result[]
   cards: ReadonlyMap<string, Card>
   rateItem: (id: string, rating: Rating) => void
+  /** Yolda kipi: ölçüm ve ek adım yok, en az dokunuş */
+  isOnRoad: boolean
   onDone: (outcome: Outcome) => void
 }
