@@ -1,0 +1,14 @@
+{
+  "files": { "includes": ["src/**", "tests/**"] },
+  "css": { "parser": { "tailwindDirectives": true } },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "recommended": true,
+      "style": { "noNonNullAssertion": "off" },
+      "suspicious": { "noArrayIndexKey": "off" },
+      "complexity": { "noImportantStyles": "off" }
+    }
+  },
+  "formatter": { "enabled": false }
+}
